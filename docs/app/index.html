@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Buschfunk</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f4d3a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #f4f1ea; --card: #ffffff; --ink: #1d2420; --muted: #66706a; --line: #d9d4c8;
+    --accent: #1f4d3a; --accent-ink: #ffffff; --mine: #dcebe2; --theirs: #ffffff; --warn: #a8321d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141816; --card: #1e2421; --ink: #e8ece9; --muted: #98a39c; --line: #313a35;
+      --accent: #6fbf97; --accent-ink: #0d1a14; --mine: #254536; --theirs: #262d29; --warn: #ff8a70;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font: 17px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column;
+  }
+  header {
+    background: var(--accent); color: var(--accent-ink);
+    padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top));
+    display: flex; align-items: center; gap: 12px;
+  }
+  header h1 { font-size: 20px; margin: 0; flex: 1; letter-spacing: .02em; }
+  #state { font-size: 14px; opacity: .9; }
+  header button { background: transparent; color: inherit; border: 1px solid currentColor; min-height: 40px; padding: 6px 12px; }
+  main { flex: 1; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .panel h2 { margin: 0 0 8px; font-size: 18px; }
+  .panel p { margin: 6px 0; color: var(--muted); }
+  button {
+    font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 12px 16px;
+    background: var(--accent); color: var(--accent-ink); cursor: pointer; min-height: 48px;
+  }
+  button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  button:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row > * { flex: 1 1 140px; }
+  .msg { max-width: 85%; padding: 9px 12px; border-radius: 14px; border: 1px solid var(--line); overflow-wrap: anywhere; }
+  .msg.in { align-self: flex-start; background: var(--theirs); border-bottom-left-radius: 4px; }
+  .msg.out { align-self: flex-end; background: var(--mine); border-bottom-right-radius: 4px; }
+  .msg .who { font-size: 13px; font-weight: 700; color: var(--accent); }
+  .msg .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .info { align-self: center; font-size: 13px; color: var(--muted); text-align: center; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .info.warn { color: var(--warn); font-weight: 600; }
+  footer {
+    border-top: 1px solid var(--line); background: var(--card);
+    padding: 10px 12px; padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  #compose { display: flex; gap: 8px; align-items: flex-end; }
+  textarea, input[type=text], input[type=password] {
+    font: inherit; color: var(--ink); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; width: 100%;
+  }
+  textarea { resize: none; height: 52px; }
+  #counter { font-size: 12px; color: var(--muted); text-align: right; margin-top: 4px; }
+  #counter.over { color: var(--warn); font-weight: 700; }
+  label { display: block; font-size: 14px; font-weight: 600; margin: 10px 0 4px; }
+  details summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+  .hidden { display: none !important; }
+  #ackbar { margin-bottom: 8px; }
+  #ackbar button { width: 100%; background: var(--warn); color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Buschfunk</h1>
+  <span id="state">nicht verbunden</span>
+  <button id="btnDisconnect" class="hidden">Trennen</button>
+</header>
+
+<main id="log">
+  <section class="panel" id="connectPanel">
+    <h2>Mit dem Gerät verbinden</h2>
+    <p>Das Buschfunk-Gerät muss eingeschaltet und in der Nähe sein. Beim ersten Mal zeigt es einen
+       sechsstelligen Code im Display – diesen hier am Handy eingeben.</p>
+    <div class="row">
+      <button id="btnBle">Per Bluetooth</button>
+      <button id="btnUsb" class="secondary">Per USB-Kabel</button>
+    </div>
+    <p id="support"></p>
+  </section>
+
+  <section class="panel hidden" id="setupPanel">
+    <details>
+      <summary>Einrichten &amp; Testen</summary>
+      <label for="setName">Name dieses Geräts (z. B. Elternhaus)</label>
+      <input type="text" id="setName" maxlength="16" autocomplete="off">
+      <label for="setKey">Kanal-Passwort (auf allen Geräten gleich, mind. 8 Zeichen)</label>
+      <input type="password" id="setKey" autocomplete="off">
+      <label for="setRegion">MeshCore-Region (leer = keine)</label>
+      <input type="text" id="setRegion" maxlength="30" autocomplete="off" placeholder="z. B. ch">
+      <div class="row" style="margin-top:12px">
+        <button id="btnSave">Speichern</button>
+        <button id="btnStatus" class="secondary">Status</button>
+        <button id="btnTest" class="secondary">Reichweitentest</button>
+      </div>
+      <p>Der „Kanal-Prüfcode“ im Status muss auf allen Geräten gleich sein.</p>
+    </details>
+  </section>
+</main>
+
+<footer class="hidden" id="footer">
+  <div id="ackbar" class="hidden"><button id="btnAck">Neue Nachricht – als gelesen quittieren</button></div>
+  <form id="compose">
+    <textarea id="text" placeholder="Nachricht an alle …" enterkeyhint="send"></textarea>
+    <button id="btnSend" type="submit">Senden</button>
+  </form>
+  <div id="counter">140</div>
+</footer>
+
+<script>
+'use strict';
+// Nordic UART Service (NUS) – the serial text channel of the Buschfunk device
+const NUS_SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const NUS_RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';   // phone -> device
+const NUS_TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';   // device -> phone
+const MAX_BYTES = 140;
+
+const $ = (id) => document.getElementById(id);
+const encoder = new TextEncoder();
+let link = null;            // { echo, write(str), close() }
+let rxBuffer = '';
+let pendingEcho = [];       // lines sent over USB whose echo is still to be suppressed
+let lastOut = null;         // DOM element of the last own message
+let unread = 0;
+
+// ---------------------------------------------------------------- Display
+function setState(text) { $('state').textContent = text; }
+
+function scrollDown() { const log = $('log'); log.scrollTop = log.scrollHeight; }
+
+function addInfo(text, warn) {
+  const el = document.createElement('div');
+  el.className = 'info' + (warn ? ' warn' : '');
+  el.textContent = text;
+  $('log').appendChild(el);
+  scrollDown();
+}
+
+function addMessage(kind, who, text, meta) {
+  const el = document.createElement('div');
+  el.className = 'msg ' + kind;
+  if (who) { const w = document.createElement('div'); w.className = 'who'; w.textContent = who; el.appendChild(w); }
+  const body = document.createElement('div'); body.textContent = text; el.appendChild(body);
+  const m = document.createElement('div'); m.className = 'meta'; m.textContent = meta || ''; el.appendChild(m);
+  $('log').appendChild(el);
+  scrollDown();
+  return el;
+}
+
+function setUnread(n) {
+  unread = n;
+  $('ackbar').classList.toggle('hidden', n === 0);
+}
+
+function clockNow() {
+  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+// Lines from the device:  "<< Name: Text"  ">> Text"  "** notice"  "-- info"
+function handleLine(line) {
+  line = line.replace(/\r/g, '');
+  if (line.trim() === '') return;
+  const echoAt = pendingEcho.indexOf(line);                // USB echo of a line we sent
+  if (echoAt >= 0) { pendingEcho.splice(0, echoAt + 1); return; }
+
+  if (line.startsWith('<< ')) {
+    const rest = line.slice(3);
+    const hist = rest.match(/^(.*)\s{3}\((.*)\)$/);          // history: "Name: Text   (vor 2 Min, NEU)"
+    const body = hist ? hist[1] : rest;
+    const sep = body.indexOf(': ');
+    const who = sep > 0 ? body.slice(0, sep) : '?';
+    const text = sep > 0 ? body.slice(sep + 2) : body;
+    addMessage('in', who, text, hist ? hist[2] : clockNow());
+    if (!hist || /NEU/.test(hist[2])) setUnread(unread + 1);
+    if (!hist && navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  } else if (line.startsWith('>> ')) {
+    const rest = line.slice(3);
+    const hist = rest.match(/^(.*)\s{3}\((.*)\)$/);
+    const el = addMessage('out', null, hist ? hist[1] : rest, hist ? hist[2] : 'gesendet – warte auf Bestätigung');
+    lastOut = hist ? null : el;
+  } else if (line.startsWith('** ')) {
+    const text = line.slice(3);
+    const receipt = text.match(/^(.+): (zugestellt|gelesen)$/);
+    if (receipt && lastOut) {
+      const meta = lastOut.querySelector('.meta');
+      const marks = meta.dataset.marks ? JSON.parse(meta.dataset.marks) : {};
+      marks[receipt[1]] = receipt[2];
+      meta.dataset.marks = JSON.stringify(marks);
+      meta.textContent = Object.entries(marks)
+        .map(([n, s]) => n + (s === 'gelesen' ? ' ✓✓ gelesen' : ' ✓ zugestellt')).join(' · ');
+    } else {
+      addInfo(text, /Keine/.test(text));
+    }
+  } else if (line.startsWith('-- ')) {
+    const text = line.slice(3);
+    addInfo(text, /FEHLER|NICHT EINGERICHTET|Noch nicht eingerichtet/.test(text));
+    const left = text.match(/noch (\d+) ungelesen/);
+    if (left) setUnread(parseInt(left[1], 10));
+    else if (/quittiert|Keine neuen Nachrichten/.test(text)) setUnread(0);
+  } else {
+    addInfo(line);
+  }
+}
+
+function feed(chunk) {
+  rxBuffer += chunk;
+  let i;
+  while ((i = rxBuffer.indexOf('\n')) >= 0) {
+    handleLine(rxBuffer.slice(0, i));
+    rxBuffer = rxBuffer.slice(i + 1);
+  }
+}
+
+// ---------------------------------------------------------------- Connection
+async function send(line) {
+  if (!link) return;
+  try {
+    if (link.echo) {
+      pendingEcho.push(line);
+      if (pendingEcho.length > 8) pendingEcho.shift();
+    }
+    await link.write(line + '\n');
+  } catch (e) {
+    addInfo('Senden fehlgeschlagen: ' + e.message, true);
+  }
+}
+
+function connected(kind) {
+  setState('verbunden (' + kind + ')');
+  $('connectPanel').classList.add('hidden');
+  $('setupPanel').classList.remove('hidden');
+  $('footer').classList.remove('hidden');
+  $('btnDisconnect').classList.remove('hidden');
+  setUnread(0);
+  // set the device clock and fetch the history
+  setTimeout(async () => {
+    await send('/zeit ' + Math.floor(Date.now() / 1000));
+    await send('/verlauf');
+  }, 600);
+}
+
+function disconnected(reason) {
+  link = null;
+  rxBuffer = '';
+  setState('nicht verbunden');
+  $('connectPanel').classList.remove('hidden');
+  $('setupPanel').classList.add('hidden');
+  $('footer').classList.add('hidden');
+  $('btnDisconnect').classList.add('hidden');
+  if (reason) addInfo(reason, true);
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function connectBle() {
+  let device;
+  try {
+    device = await navigator.bluetooth.requestDevice({
+      filters: [{ services: [NUS_SERVICE] }, { namePrefix: 'Buschfunk' }],
+      optionalServices: [NUS_SERVICE],
+    });
+  } catch (e) { return; }   // selection cancelled
+
+  setState('verbinde …');
+  let userClosed = false;
+  try {
+    device.addEventListener('gattserverdisconnected', () => {
+      if (link && !userClosed) disconnected('Bluetooth-Verbindung getrennt.');
+    });
+    let rx, tx;
+    // The first time, pairing runs meanwhile (enter the code from the display) – hence several attempts.
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const server = device.gatt.connected ? device.gatt : await device.gatt.connect();
+        const service = await server.getPrimaryService(NUS_SERVICE);
+        rx = await service.getCharacteristic(NUS_RX);
+        tx = await service.getCharacteristic(NUS_TX);
+        await tx.startNotifications();
+        break;
+      } catch (e) {
+        if (attempt >= 5) throw e;
+        setState('warte auf Kopplung …');
+        await sleep(3000);
+      }
+    }
+    const decoder = new TextDecoder('utf-8');
+    tx.addEventListener('characteristicvaluechanged', (ev) => feed(decoder.decode(ev.target.value, { stream: true })));
+
+    let queue = Promise.resolve();
+    link = {
+      echo: false,
+      write(str) {
+        const bytes = encoder.encode(str);
+        // Write in small pieces and with acknowledgement – slow but reliable.
+        queue = queue.catch(() => {}).then(async () => {
+          for (let i = 0; i < bytes.length; i += 20) {
+            await rx.writeValueWithResponse(bytes.slice(i, i + 20));
+          }
+        });
+        return queue;
+      },
+      close() { userClosed = true; device.gatt.disconnect(); },
+    };
+    connected('Bluetooth');
+  } catch (e) {
+    try { device.gatt.disconnect(); } catch (_) {}
+    disconnected('Verbindung fehlgeschlagen: ' + e.message + ' – Code richtig eingegeben? Bitte nochmal versuchen.');
+  }
+}
+
+async function connectUsb() {
+  let port;
+  try { port = await navigator.serial.requestPort(); } catch (e) { return; }
+  setState('verbinde …');
+  try {
+    await port.open({ baudRate: 115200 });
+    try { await port.setSignals({ dataTerminalReady: false, requestToSend: false }); } catch (_) {}
+    const writer = port.writable.getWriter();
+    const reader = port.readable.getReader();
+    const decoder = new TextDecoder('utf-8');
+    let open = true;
+    (async () => {
+      try {
+        while (open) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          feed(decoder.decode(value, { stream: true }));
+        }
+      } catch (e) { /* cable unplugged */ }
+      if (open) disconnected('USB-Verbindung getrennt.');
+    })();
+    link = {
+      echo: true,
+      write(str) { return writer.write(encoder.encode(str)); },
+      async close() {
+        open = false;
+        try { await reader.cancel(); } catch (_) {}
+        try { writer.releaseLock(); await port.close(); } catch (_) {}
+      },
+    };
+    connected('USB');
+  } catch (e) {
+    disconnected('USB-Verbindung fehlgeschlagen: ' + e.message);
+  }
+}
+
+// ---------------------------------------------------------------- Controls
+function byteLength(s) { return encoder.encode(s).length; }
+
+function updateCounter() {
+  const left = MAX_BYTES - byteLength($('text').value.trim());
+  $('counter').textContent = left;
+  $('counter').classList.toggle('over', left < 0);
+  $('btnSend').disabled = left < 0 || left === MAX_BYTES;
+}
+
+$('text').addEventListener('input', updateCounter);
+$('text').addEventListener('keydown', (ev) => {
+  if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); $('compose').requestSubmit(); }
+});
+$('compose').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const text = $('text').value.replace(/\s+/g, ' ').trim();
+  if (!text || byteLength(text) > MAX_BYTES) return;
+  if (text.startsWith('/')) {
+    addInfo('Nachrichten dürfen nicht mit „/“ beginnen (das sind Befehle).', true);
+    return;
+  }
+  $('text').value = '';
+  updateCounter();
+  await send(text);
+});
+$('btnAck').addEventListener('click', () => send('/ok'));
+$('btnStatus').addEventListener('click', () => send('/status'));
+$('btnTest').addEventListener('click', () => send('/test'));
+$('btnSave').addEventListener('click', async () => {
+  const name = $('setName').value.trim();
+  const key = $('setKey').value.trim();
+  const region = $('setRegion').value.trim();
+  if (name) await send('/name ' + name);
+  if (key) await send('/kanal ' + key);
+  if ($('setRegion').dataset.touched) await send('/region ' + (region || 'aus'));
+  $('setKey').value = '';
+  await send('/status');
+});
+$('setRegion').addEventListener('input', () => { $('setRegion').dataset.touched = '1'; });
+$('btnDisconnect').addEventListener('click', async () => {
+  const l = link;
+  if (l) await l.close();
+  disconnected();
+});
+$('btnBle').addEventListener('click', connectBle);
+$('btnUsb').addEventListener('click', connectUsb);
+
+// What can this browser do?
+(function checkSupport() {
+  const ble = 'bluetooth' in navigator;
+  const usb = 'serial' in navigator;
+  $('btnBle').disabled = !ble;
+  $('btnUsb').disabled = !usb;
+  let hint = '';
+  if (!ble && !usb) {
+    hint = 'Dieser Browser kann weder Bluetooth noch USB. Android: Chrome benutzen. iPhone/iPad: die App „Bluefy“ ' +
+           'installieren und diese Seite dort öffnen. PC/Mac: Chrome oder Edge.';
+  } else if (!ble) {
+    hint = 'Bluetooth geht in diesem Browser nicht (iPhone: App „Bluefy“ benutzen).';
+  } else if (!usb) {
+    hint = 'USB-Kabel geht nur am PC/Mac mit Chrome oder Edge.';
+  }
+  $('support').textContent = hint;
+})();
+updateCounter();
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

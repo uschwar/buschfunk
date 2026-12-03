@@ -1,0 +1,54 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    name: Logic tests (PC)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run tests
+        run: bash firmware/test/host/run.sh
+
+  firmware:
+    name: Firmware (${{ matrix.env }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # house1: the path from the manual (with the template as household.h) – only to check
+        # that it compiles; this binary is not published.
+        # repeater_v2: MeshCore's repeater with the Buschfunk radio settings (default name/password).
+        env: [heltec_v2, heltec_v3, heltec_v4, house1, repeater_v2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ matrix.env }}-${{ hashFiles('firmware/platformio.ini') }}
+          restore-keys: pio-${{ matrix.env }}-
+      - name: Install PlatformIO
+        run: pip install platformio==6.1.18
+      - name: Use template as household.h
+        if: startsWith(matrix.env, 'house')
+        run: cp firmware/src/household.example.h firmware/src/household.h
+      - name: Build firmware
+        working-directory: firmware
+        env:
+          # "-k": keep building after an error so the log shows all errors at once
+          SCONSFLAGS: "-k"
+        run: pio run -e ${{ matrix.env }}
+      - name: Publish firmware file
+        if: ${{ !startsWith(matrix.env, 'house') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: buschfunk-${{ matrix.env }}
+          path: firmware/.pio/build/${{ matrix.env }}/buschfunk-${{ matrix.env }}.bin
+          if-no-files-found: error

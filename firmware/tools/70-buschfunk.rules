@@ -1,0 +1,21 @@
+# udev rules for Buschfunk boards (Heltec WiFi LoRa 32 V2 / V3 / V4)
+#
+# Lets the logged-in user flash and monitor the board without joining the "dialout" group,
+# and keeps ModemManager from probing the port (which can disturb flashing).
+#
+# Install (on the Linux machine the board is plugged into):
+#   sudo cp firmware/tools/70-buschfunk.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+# then unplug and replug the board.
+#
+# The file name must sort before 73-seat-late.rules, otherwise TAG+="uaccess" has no effect.
+
+# Silicon Labs CP2102 – Heltec V2 and V3 (/dev/ttyUSB*)
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", MODE="0660", GROUP="dialout", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1", ENV{ID_MM_PORT_IGNORE}="1"
+
+# WCH CH340 / CH9102 – found on some V2 clones (/dev/ttyUSB*)
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", MODE="0660", GROUP="dialout", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1", ENV{ID_MM_PORT_IGNORE}="1"
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55d4", MODE="0660", GROUP="dialout", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1", ENV{ID_MM_PORT_IGNORE}="1"
+
+# Espressif ESP32-S3 native USB (USB-Serial/JTAG) – Heltec V4 (/dev/ttyACM*)
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="303a", ATTRS{idProduct}=="1001", MODE="0660", GROUP="dialout", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1", ENV{ID_MM_PORT_IGNORE}="1"
