@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G-Code zusammenführen</title>
+<meta name="claude:search" content="Ein Werkzeug, das einzeln exportierte CNC-G-Code-Dateien (z. B. aus Fusion 360 Personal) zu einem Programm zusammenführt und dazwischen Werkzeugwechsel-Blöcke einfügt. Man fügt die Dateien per Copy-Paste oder Drag-and-drop ein, wählt den Wechsel-Befehl (M6, M0-Pause oder M1) und kopiert das Ergebnis. Schlichte Arbeitsfläche mit Operationsliste links, Einstellungen und Ausgabe rechts. Auch bekannt als G-Code-Merger, NC-Datei-Verbinder, Toolchange-Inserter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--pan:light-dark(#fff,#221f1c);--ink:light-dark(#121110,#ece8e2);--mut:light-dark(#5d5852,#a59f97);--line:light-dark(#d3cec7,#3a3531);--acc:light-dark(#c8371e,#ee5b40);--accs:light-dark(#f6e1dc,#3a1f19);--code:light-dark(#f7f6f3,#1a1816);--ok:light-dark(#2f6b3a,#7cc58a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+textarea,.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:28px max(4vw,16px) 18px;max-width:1400px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0 0 8px;font-weight:700;letter-spacing:-.01em}
+header p{margin:0;color:var(--mut);max-width:68ch}
+</style>
+<header>
+  <h1>G-Code zusammenführen</h1>
+  <p>Fusion exportiert jede Operation einzeln, ohne Werkzeugwechsel. Hier einfügen, Reihenfolge festlegen, Werkzeugnummern prüfen – das Tool setzt die Wechsel-Blöcke dazwischen und gibt dir ein einziges Programm zum Kopieren.</p>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;padding:0 max(4vw,16px) 40px;max-width:1400px;margin:0 auto;align-items:start}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:20px;margin:0;line-height:1.2}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button,.fbtn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--pan);cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+button:hover,.fbtn:hover{border-color:var(--ink)}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.pri:hover{filter:brightness(1.08);border-color:var(--acc)}
+.fbtn input{position:absolute;width:1px;height:1px;opacity:0}
+.fbtn:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+#drop{border-radius:12px;transition:background .15s}
+#drop.over{background:var(--accs);outline:2px dashed var(--acc);outline-offset:6px}
+.op{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.oph{display:grid;grid-template-columns:auto minmax(0,1fr) 84px auto;gap:8px;align-items:center}
+.num{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:15px}
+.oph input{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:transparent;font-size:16px;width:100%}
+.tin{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;padding-left:10px;font-weight:700}
+.tin input{border:0;padding-left:2px;font-weight:700}
+.tin:focus-within{outline:2px solid var(--acc);outline-offset:2px}.tin input:focus-visible{outline:0}
+.ic{min-width:44px;padding:0;justify-content:center}
+.opb{display:flex;gap:4px}
+.op textarea{width:100%;height:150px;margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--code);font-size:13px;line-height:1.45;resize:vertical;white-space:pre;overflow:auto}
+.det{font-size:14px;color:var(--mut);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.det b{color:var(--ink);font-weight:500}
+.det .bad{color:var(--acc);font-weight:500}
+.sample{font-size:13px;color:var(--mut);margin:-4px 0 12px}
+.add{width:100%;justify-content:center;border-style:dashed;background:transparent}
+@media(max-width:520px){.oph{grid-template-columns:auto minmax(0,1fr) 76px}.opb{grid-column:1/-1;justify-content:flex-end}}
+</style>
+<main>
+<section id="drop" aria-label="Operationen">
+  <div class="bar">
+    <h2>Operationen</h2>
+    <div class="btns">
+      <label class="fbtn">Dateien laden<input type="file" id="files" multiple accept=".nc,.tap,.gcode,.ngc,.cnc,.txt,.nci,.ncc,.gc,.g"></label>
+      <button id="clear">Alle leeren</button>
+    </div>
+  </div>
+  <p class="sample" id="samplenote">Beispieldaten – einfach ersetzen. Dateien auch per Drag-and-drop hier ablegen.</p>
+  <div id="ops"></div>
+  <button class="add" id="add">+ Operation hinzufügen</button>
+</section>
+
+<style>
+.card{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin-top:12px}
+@media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
+.f label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+.f select,.f input[type=number],.f input[type=text]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:transparent;font-size:16px}
+.f select option{background:var(--pan)}
+.chk{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding-top:10px;cursor:pointer;font-size:15px;line-height:1.35}
+.chk input{width:20px;height:20px;margin:0;accent-color:var(--acc);flex:none}
+.chk small{display:block;color:var(--mut);font-size:13px}
+.xy{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wide{grid-column:1/-1}
+details summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+details summary h2{display:inline}
+</style>
+<div>
+<section class="card" aria-label="Einstellungen">
+  <details open id="setd">
+  <summary><h2>Werkzeugwechsel</h2></summary>
+  <div class="grid">
+    <div class="f wide"><label for="style">Wechsel-Befehl</label>
+      <select id="style">
+        <option value="carvera">M6 T# – Makera Carvera (Wechsler holt Werkzeug, misst Länge selbst)</option>
+        <option value="m6">T# M6 – Steuerung oder Sender kann M6 (LinuxCNC, Mach3/4, UCCNC, gSender, UGS, CNCjs)</option>
+        <option value="m0">M0 Pause – GRBL ohne Wechsel-Unterstützung, manuell wechseln</option>
+        <option value="m1">M1 optionaler Halt</option>
+      </select></div>
+    <div class="f"><label for="retract">Rückzug vor dem Wechsel</label>
+      <select id="retract">
+        <option value="g53">G53 G0 Z0 (Maschinen-Z oben)</option>
+        <option value="safe">G0 Z… im Werkstück-Koord.</option>
+        <option value="none">Kein Rückzug (Carvera: M6 fährt selbst)</option>
+      </select></div>
+    <div class="f"><label for="safeZ">Sichere Höhe Z (bei G0 Z…)</label><input type="number" id="safeZ" step="any"></div>
+    <label class="chk"><input type="checkbox" id="tcpos"><span>Wechselposition anfahren<small>gleiches Koordinatensystem wie der Rückzug</small></span></label>
+    <div class="f xy"><div><label for="tcx">X</label><input type="number" id="tcx" step="any"></div><div><label for="tcy">Y</label><input type="number" id="tcy" step="any"></div></div>
+    <label class="chk"><input type="checkbox" id="coolant"><span>Kühlmittel aus (M9)</span></label>
+    <label class="chk"><input type="checkbox" id="g43"><span>G43 H# nach dem Wechsel<small>nicht für GRBL; Fusion-Dateien haben meist schon G43</small></span></label>
+    <label class="chk"><input type="checkbox" id="spinfix"><span>Spindel neu starten, falls die Datei es nicht selbst tut</span></label>
+    <label class="chk"><input type="checkbox" id="strip"><span>Vorhandene T/M6-Befehle entfernen<small>empfohlen, sonst doppelte Wechsel</small></span></label>
+    <label class="chk"><input type="checkbox" id="first"><span>Auch vor dem ersten Werkzeug anhalten</span></label>
+    <label class="chk"><input type="checkbox" id="same" ><span>Kein Wechsel bei gleichem Werkzeug</span></label>
+    <div class="f"><label for="lineno">Zeilennummern (N)</label>
+      <select id="lineno"><option value="remove">Entfernen</option><option value="keep">Behalten</option><option value="renum">Neu nummerieren</option></select></div>
+    <label class="chk"><input type="checkbox" id="header"><span>Werkzeugliste als Kommentar oben</span></label>
+    <div class="wide"><button id="reset">Standard wiederherstellen</button></div>
+  </div>
+  </details>
+</section>
+
+<style>
+.seq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 4px}
+.chip{background:var(--ink);color:var(--bg);border-radius:6px;padding:4px 10px;font-size:14px;font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip b{font-weight:700}
+.arr{color:var(--acc);font-weight:700}
+.stats{font-size:14px;color:var(--mut)}
+#warn{list-style:none;padding:0;margin:10px 0 0;font-size:14px}
+#warn li{padding:8px 10px;border-radius:8px;margin-bottom:6px;background:var(--code);border-left:3px solid var(--mut)}
+#warn li.e{background:var(--accs);border-left-color:var(--acc)}
+#out{width:100%;height:440px;margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--code);font-size:13px;line-height:1.45;resize:vertical;white-space:pre;overflow:auto}
+.fn{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.fn input{flex:1 1 160px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:transparent;font-size:16px}
+
+.hint{font-size:13px;color:var(--mut);margin:8px 0 0}
+#msg{font-size:14px;color:var(--ok);min-height:1.4em;margin-top:6px}
+</style>
+<section class="card" aria-label="Ergebnis">
+  <div class="bar" style="margin:0"><h2>Ergebnis</h2><span class="stats" id="stats"></span></div>
+  <div class="seq" id="seq"></div>
+  <ul id="warn"></ul>
+  <textarea id="out" readonly spellcheck="false" aria-label="Zusammengeführter G-Code"></textarea>
+  <div class="fn">
+    <button class="pri" id="copy">Alles kopieren</button>
+    <input type="text" id="fname" aria-label="Dateiname" value="zusammen">
+    <button id="dl" hidden>Speichern (.nc.txt)</button>
+  </div>
+  <p class="hint" id="dlhint" hidden>Gespeichert wird als <b>.nc.txt</b> (.nc-Dateien lässt die Seite nicht zu). Danach einfach „.txt“ wegnehmen – oder kopieren und im Editor als .nc speichern.</p>
+  <div id="msg" role="status"></div>
+</section>
+</div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cmt=s=>String(s).replace(/[()]/g,'').replace(/\s+/g,' ').trim();
+const codeOf=l=>l.replace(/\([^)]*\)?/g,' ').replace(/;.*/,'');
+const DEF={style:'carvera',retract:'none',safeZ:10,tcpos:false,tcx:0,tcy:0,coolant:false,g43:false,spinfix:true,strip:true,first:false,same:true,lineno:'remove',header:true};
+const KEYS=Object.keys(DEF);
+let o={...DEF},ops=[],uid=0,isSample=false;
+
+const S1=`%
+(1001)
+(T1  D=6 CR=0 - ZMIN=-3 - flat end mill)
+G90 G94
+G17
+G21
+(2D Adaptive1)
+M6 T1
+S18000 M3
+G54
+G0 X12.5 Y4
+G0 Z15
+G1 Z5 F1000
+G1 Z-1.5 F300
+G1 X40 F1200
+G1 Y20
+G1 X12.5
+G1 Y4
+G0 Z15
+M5
+M30
+%`;
+const S2=S1.replace('(T1  D=6 CR=0 - ZMIN=-3 - flat end mill)','(T2  D=3 CR=1.5 - ZMIN=-2 - ball end mill)').replace('(2D Adaptive1)','(Parallel1)').replace('M6 T1','M6 T2').replace('S18000','S22000').replace('G1 X40 F1200','G1 X40 F900');
+const S3=S1.replace('(T1  D=6 CR=0 - ZMIN=-3 - flat end mill)','(T3  D=6 - ZMIN=-1 - chamfer mill 90°)').replace('(2D Adaptive1)','(2D Chamfer1)').replace('M6 T1','M6 T3').replace('S18000','S16000').replace('Z-1.5','Z-0.8');
+const sample=()=>[mk('Adaptive Schruppen',S1),mk('Parallel Schlichten',S2),mk('Fase',S3)];
+
+function analyze(text){
+  let tool=null,desc='',rpm=null,spin=false,units=null,wcs=null,lines=0,hasEnd=false;
+  for(const raw of text.split(/\r?\n/)){
+    if(raw.trim())lines++;
+    if(!desc){const m=raw.match(/\(\s*T(\d+)\s+([^)]*)\)/i);if(m){if(tool==null)tool=+m[1];desc=cmt(m[2]);}}
+    const c=codeOf(raw).toUpperCase();
+    const t=c.match(/T\s*(\d+)/);if(t&&tool==null)tool=+t[1];
+    if(/M0*[34](?!\d)/.test(c)){spin=true;const s=c.match(/S\s*(\d+(?:\.\d+)?)/);if(s)rpm=+s[1];}
+    else if(rpm==null){const s=c.match(/S\s*(\d+(?:\.\d+)?)/);if(s)rpm=+s[1];}
+    if(units==null){if(/G20(?!\d)/.test(c))units='inch';else if(/G21(?!\d)/.test(c))units='mm';}
+    if(wcs==null){const w=c.match(/G5[4-9](?:\.\d)?(?!\d)/);if(w)wcs=w[0];}
+    if(/M0*(2|30)(?!\d)/.test(c))hasEnd=true;
+  }
+  const zm=desc.match(/^(.*?)\s*-\s*ZMIN=\S+\s*-?\s*(.*)$/i);
+  if(zm)desc=(zm[2]+' '+zm[1]).trim();
+  desc=desc.replace(/\s+/g,' ').trim();
+  return {tool,desc,rpm,spin,units,wcs,lines,hasEnd};
+}
+function mk(name,text){const d=analyze(text);return {id:++uid,name,text,tool:d.tool??'',auto:true};}
+
+function body(text,newT,det,last){
+  const out=[];
+  for(const raw of text.split(/\r?\n/)){
+    let l=raw.replace(/\s+$/,'');
+    const t=l.trim();
+    if(t==='%')continue;
+    let c=codeOf(l).toUpperCase().trim();
+    if(/^(N\d+\s*)?O\d+/.test(c))continue;
+    if(!last&&/M0*(2|30)(?!\d)/.test(c)){
+      l=l.replace(/M0*(?:2|30)(?!\d)/i,'');c=codeOf(l).toUpperCase().replace(/^\s*N\d+/,'').trim();
+      if(!c)continue;
+    }
+    if(o.strip){
+      const c2=c.replace(/^N\d+\s*/,'');
+      if(/M0*6(?!\d)/.test(c2)||/^T\s*\d+$/.test(c2)){
+        const rest=c2.replace(/M0*6(?!\d)/,'').replace(/T\s*\d+/,'').trim();
+        if(!rest)continue;
+        l=l.replace(/M0*6(?!\d)/i,'').replace(/T\s*\d+/i,'');
+      }
+    }
+    if(det.tool!=null&&newT!==''&&+newT!==det.tool&&/G43(?!\.)/i.test(codeOf(l)))
+      l=l.replace(new RegExp('H\\s*0*'+det.tool+'(?!\\d)','i'),'H'+newT);
+    if(o.lineno!=='keep')l=l.replace(/^\s*N\d+\s*/i,'');
+    out.push(l);
+  }
+  while(out.length&&!out[out.length-1].trim())out.pop();
+  while(out.length&&!out[0].trim())out.shift();
+  return out;
+}
+
+function block(op,d,i,n,prevRpm,pause){
+  const T=op.tool===''?'?':op.tool,ds=d.desc?' '+cmt(d.desc):'';
+  const b=['',`(=== Werkzeugwechsel ${i+1}/${n}: T${T}${ds} ===)`,`(Operation: ${cmt(op.name)||'ohne Namen'})`];
+  if(pause){
+    b.push('M5');
+    if(o.coolant)b.push('M9');
+    b.push('G90');
+    if(o.retract==='g53')b.push('G53 G0 Z0');else if(o.retract==='safe')b.push('G0 Z'+num(o.safeZ));
+    if(o.tcpos)b.push((o.retract==='g53'?'G53 G0':'G0')+' X'+num(o.tcx)+' Y'+num(o.tcy));
+    if(o.style==='carvera')b.push(`M6 T${T}`);
+    else if(o.style==='m6')b.push(`T${T} M6`);
+    else{b.push(`(MSG, Werkzeug T${T}${ds} einsetzen)`);b.push(o.style==='m0'?'M0':'M1');}
+  } else if(o.style==='m6')b.push(`T${T} M6`);
+  else if(o.style==='carvera')b.push(`M6 T${T}`);
+  if(o.g43&&o.style==='m6')b.push(`G43 H${T}`);
+  if(o.spinfix&&!d.spin){const r=d.rpm??prevRpm;b.push(r?`S${r} M3`:'M3 (Drehzahl fehlt!)');}
+  b.push('');
+  return b;
+}
+const num=v=>{const x=+v;return Number.isFinite(x)?String(+x.toFixed(4)):'0';};
+
+function merge(){
+  const list=ops.filter(p=>p.text.trim());
+  const W=[];
+  if(!list.length)return {text:'',W:[['e','Noch keine Operation eingefügt.']],list:[],dets:[],changes:0};
+  const dets=list.map(p=>analyze(p.text));
+  const out=[],pct=list.some(p=>p.text.trim().startsWith('%'));
+  if(pct)out.push('%');
+  if(o.header){
+    out.push('(Zusammengeführt: '+list.length+' Operationen)');
+    list.forEach((p,i)=>out.push(`(${i+1}. T${p.tool===''?'?':p.tool}${dets[i].desc?' '+cmt(dets[i].desc):''} – ${cmt(p.name)||'ohne Namen'})`));
+  }
+  let prevRpm=null,changes=0;
+  list.forEach((p,i)=>{
+    const d=dets[i],last=i===list.length-1;
+    const same=i>0&&o.same&&String(p.tool)===String(list[i-1].tool)&&p.tool!=='';
+    if(same){out.push('',`(--- Operation ${i+1}: ${cmt(p.name)||'ohne Namen'}, gleiches Werkzeug T${p.tool} ---)`,'');}
+    else{
+      const pause=i>0||o.first;
+      if(pause||o.style==='m6'||o.style==='carvera'||o.g43||(o.spinfix&&!d.spin))out.push(...block(p,d,i,list.length,prevRpm,pause));
+      if(i>0)changes++;
+    }
+    out.push(...body(p.text,p.tool,d,last));
+    if(d.rpm)prevRpm=d.rpm;
+  });
+  if(!dets[dets.length-1].hasEnd)out.push('M5','M30');
+  if(pct)out.push('%');
+  let lines=out;
+  if(o.lineno==='renum'){let k=0;lines=out.map(l=>{const c=codeOf(l).trim();return c&&c!=='%'?'N'+(k+=10)+' '+l.trim():l;});}
+
+  list.forEach((p,i)=>{
+    const d=dets[i];
+    if(p.tool==='')W.push(['e',`Operation ${i+1}: kein Werkzeug erkannt – Nummer bitte eintragen.`]);
+    if(!d.spin&&!o.spinfix)W.push(['e',`Operation ${i+1}: kein M3/M4 gefunden – Spindel würde nach dem Wechsel nicht starten.`]);
+    if(!d.spin&&o.spinfix&&!d.rpm&&!prevRpm)W.push(['e',`Operation ${i+1}: keine Drehzahl gefunden.`]);
+    if(d.tool!=null&&p.tool!==''&&+p.tool!==d.tool)W.push(['i',`Operation ${i+1}: Datei nutzt T${d.tool}, wird als T${p.tool} ausgegeben (G43 H angepasst).`]);
+  });
+  const u=[...new Set(dets.map(d=>d.units).filter(Boolean))];
+  if(u.length>1)W.push(['e','Einheiten gemischt (mm und inch)! Alle Operationen in derselben Einheit exportieren.']);
+  const w=[...new Set(dets.map(d=>d.wcs).filter(Boolean))];
+  if(w.length>1)W.push(['i','Unterschiedliche Nullpunkte: '+w.join(', ')+'. Prüfen, ob das so gewollt ist.']);
+  if(o.style==='carvera'){
+    list.forEach((p,i)=>{const t=+p.tool;if(p.tool==='')return;
+      if(t===0)W.push(['e',`Operation ${i+1}: T0 ist bei der Carvera der Taster, kein Fräser.`]);
+      else if(t>6)W.push(['i',`Operation ${i+1}: T${t} liegt nicht im Wechsler (Plätze 1–6) – Wechsel erfolgt dann manuell.`]);});
+    if(o.g43)W.push(['i','G43 ist bei der Carvera nicht nötig: M6 misst die Werkzeuglänge selbst.']);
+  }
+  if(o.style==='m6'&&o.g43)W.push(['i','G43 H# wird von GRBL nicht unterstützt.']);
+  return {text:lines.join('\n')+'\n',W,list,dets,changes};
+}
+
+function renderOps(){
+  $('ops').innerHTML=ops.map((p,i)=>`
+  <article class="op" data-id="${p.id}">
+    <div class="oph">
+      <span class="num">${i+1}</span>
+      <input id="n${p.id}" data-k="name" aria-label="Name der Operation ${i+1}" placeholder="Name der Operation" value="${esc(p.name)}">
+      <span class="tin">T<input id="t${p.id}" data-k="tool" inputmode="numeric" aria-label="Werkzeugnummer" value="${esc(p.tool)}"></span>
+      <span class="opb">
+        <button class="ic" data-a="up" aria-label="Nach oben" ${i?'':'disabled'}>↑</button>
+        <button class="ic" data-a="down" aria-label="Nach unten" ${i<ops.length-1?'':'disabled'}>↓</button>
+        <button class="ic" data-a="del" aria-label="Entfernen">✕</button>
+      </span>
+    </div>
+    <textarea id="x${p.id}" data-k="text" spellcheck="false" placeholder="G-Code dieser Operation hier einfügen …" aria-label="G-Code der Operation ${i+1}"></textarea>
+    <div class="det" id="d${p.id}"></div>
+  </article>`).join('');
+  ops.forEach(p=>{$('x'+p.id).value=p.text;detail(p);});
+  $('samplenote').hidden=!isSample;
+}
+function detail(p){
+  const el=$('d'+p.id);if(!el)return;
+  if(!p.text.trim()){el.textContent='Leer';return;}
+  const d=analyze(p.text);
+  el.innerHTML=[
+    d.tool!=null?`Erkannt: <b>T${d.tool}</b>`:'<span class="bad">Kein Werkzeug erkannt</span>',
+    d.desc?`<b>${esc(d.desc)}</b>`:'',
+    d.rpm?`S${esc(d.rpm)}`:'',
+    d.spin?'':'<span class="bad">kein M3</span>',
+    d.units?esc(d.units):'',
+    d.wcs?esc(d.wcs):'',
+    d.lines.toLocaleString('de-CH')+' Zeilen'
+  ].filter(Boolean).map(s=>`<span>${s}</span>`).join('');
+}
+
+function update(){
+  const r=merge();
+  $('out').value=r.text;
+  $('seq').innerHTML=r.list.map((p,i)=>`${i?'<span class="arr">→</span>':''}<span class="chip" title="${esc(p.name)}"><b>T${esc(p.tool===''?'?':p.tool)}</b> ${esc(r.dets[i].desc||p.name)}</span>`).join('');
+  $('stats').textContent=r.list.length?`${r.list.length} Operationen · ${r.changes} Wechsel · ${(r.text.split('\n').length-1).toLocaleString('de-CH')} Zeilen`:'';
+  $('warn').innerHTML=r.W.map(([k,t])=>`<li class="${k}">${esc(t)}</li>`).join('');
+  save();
+}
+
+function save(){
+  try{localStorage.setItem('gcm-opts2',JSON.stringify(o));}catch(e){}
+  try{localStorage.setItem('gcm-ops',JSON.stringify({ops,isSample}));}catch(e){}
+}
+function syncForm(){
+  for(const k of KEYS){const e=$(k);if(!e)continue;if(e.type==='checkbox')e.checked=!!o[k];else e.value=o[k];}
+  $('safeZ').disabled=o.retract!=='safe';
+  $('tcx').disabled=$('tcy').disabled=!o.tcpos;
+}
+
+for(const k of KEYS){const e=$(k);if(!e)continue;e.addEventListener(e.type==='checkbox'||e.tagName==='SELECT'?'change':'input',()=>{o[k]=e.type==='checkbox'?e.checked:e.type==='number'?e.value:e.value;syncForm();update();});}
+$('reset').addEventListener('click',()=>{o={...DEF};syncForm();update();});
+
+$('ops').addEventListener('input',e=>{
+  const k=e.target.dataset.k;if(!k)return;
+  const p=ops.find(x=>x.id==e.target.closest('.op').dataset.id);if(!p)return;
+  if(isSample){isSample=false;$('samplenote').hidden=true;}
+  if(k==='tool'){p.tool=e.target.value.replace(/\D/g,'');p.auto=false;if(e.target.value!==p.tool)e.target.value=p.tool;}
+  else if(k==='text'){p.text=e.target.value;const d=analyze(p.text);if(p.auto||p.tool===''){p.tool=d.tool??'';p.auto=true;$('t'+p.id).value=p.tool;}detail(p);}
+  else p[k]=e.target.value;
+  update();
+});
+$('ops').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const i=ops.findIndex(x=>x.id==b.closest('.op').dataset.id);
+  const a=b.dataset.a;
+  if(a==='del')ops.splice(i,1);
+  else{const j=a==='up'?i-1:i+1;if(j<0||j>=ops.length)return;[ops[i],ops[j]]=[ops[j],ops[i]];}
+  renderOps();update();
+  const n=ops[a==='up'?i-1:a==='down'?i+1:Math.min(i,ops.length-1)];
+  if(n&&a!=='del')document.querySelector(`.op[data-id="${n.id}"] button[data-a="${a}"]`)?.focus();
+});
+$('add').addEventListener('click',()=>{if(isSample){ops=[];isSample=false;}const p=mk('Operation '+(ops.length+1),'');p.tool='';ops.push(p);renderOps();update();$('x'+p.id).focus();});
+$('clear').addEventListener('click',()=>{ops=[mk('Operation 1','')];ops[0].tool='';isSample=false;renderOps();update();});
+
+async function addFiles(fl){
+  const fs=[...fl];if(!fs.length)return;
+  if(isSample||ops.every(p=>!p.text.trim())){ops=[];isSample=false;}
+  for(const f of fs){const t=await f.text();ops.push(mk(f.name.replace(/\.[^.]+$/,''),t));}
+  renderOps();update();
+}
+$('files').addEventListener('change',e=>{addFiles(e.target.files);e.target.value='';});
+const dz=$('drop');
+dz.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();dz.classList.add('over');}});
+dz.addEventListener('dragleave',e=>{if(!dz.contains(e.relatedTarget))dz.classList.remove('over');});
+dz.addEventListener('drop',e=>{if(!e.dataTransfer.files.length)return;e.preventDefault();dz.classList.remove('over');addFiles(e.dataTransfer.files);});
+
+const flash=t=>{$('msg').textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>$('msg').textContent='',3000);};
+$('copy').addEventListener('click',async()=>{
+  const t=$('out').value;
+  try{await navigator.clipboard.writeText(t);flash('Kopiert – '+t.split('\n').length.toLocaleString('de-CH')+' Zeilen.');}
+  catch(e){const a=$('out');a.focus();a.select();let ok=false;try{ok=document.execCommand('copy');}catch(_){}flash(ok?'Kopiert.':'Text ist markiert – mit Strg/Cmd+C kopieren.');}
+});
+let dlns=null;
+const local=!window.claude;
+$('dl').addEventListener('click',async()=>{
+  if(local){
+    let n=($('fname').value.trim()||'zusammen').replace(/\.(nc|cnc|tap|gcode|ngc|txt)$/i,'')+'.nc';
+    const u=URL.createObjectURL(new Blob([$('out').value],{type:'text/plain'}));
+    const a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),2000);flash('Gespeichert: '+n);return;
+  }
+  if(!dlns)return;
+  let n=($('fname').value.trim()||'zusammen').replace(/\.(nc|cnc|tap|gcode|ngc|txt)$/i,'')+'.nc.txt';
+  try{await dlns.save({filename:n,data:$('out').value});flash('Gespeichert als '+n+' – „.txt“ am Ende löschen, dann ist es eine .nc-Datei.');}
+  catch(e){const c=e&&e.code;flash(c==='declined'?'Speichern abgebrochen.':c==='rate_limited'?'Es ist schon ein Speichern-Dialog offen – kurz warten.':c==='host_unavailable'?'Diese App kann keine Dateien speichern – im Browser öffnen oder „Alles kopieren“ nutzen.':'Speichern ging nicht ('+(c||'unbekannt')+') – bitte „Alles kopieren“ nutzen.');}
+});
+if(local){$('dl').hidden=false;$('dl').textContent='Speichern (.nc)';}
+else window.claude?.use?.('downloads').then(d=>{if(d){dlns=d;$('dl').hidden=false;$('dlhint').hidden=false;}}).catch(()=>{});
+
+function start(data){
+  try{const s=JSON.parse(localStorage.getItem('gcm-opts2')||'null');if(s)o={...DEF,...s};}catch(e){}
+  let st=data&&data.ops?data:null;
+  if(!st){try{st=JSON.parse(localStorage.getItem('gcm-ops')||'null');}catch(e){}}
+  if(data&&data.o&&data.v===2)o={...DEF,...data.o};
+  if(st&&Array.isArray(st.ops)&&st.ops.length){ops=st.ops.map(p=>({id:++uid,name:String(p.name??''),text:String(p.text??''),tool:String(p.tool??'').replace(/\D/g,''),auto:!!p.auto}));isSample=!!st.isSample;}
+  else{ops=sample();isSample=true;}
+  syncForm();renderOps();update();
+  window.claude?.hot?.snapshot?.(()=>({v:2,o,ops,isSample}));
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

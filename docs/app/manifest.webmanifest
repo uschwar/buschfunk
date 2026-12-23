@@ -1,0 +1,14 @@
+{
+  "name": "Buschfunk",
+  "short_name": "Buschfunk",
+  "description": "Nachrichten über das Buschfunk-Gerät senden und lesen",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f1ea",
+  "theme_color": "#1f4d3a",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

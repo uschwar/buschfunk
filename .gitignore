@@ -1,0 +1,9 @@
+.pio/
+.vscode/
+firmware/src/household.h
+# former name of household.h
+firmware/src/haushalt.h
+firmware/test/host/build/
+*.pyc
+# recordings and serial captures (read off the devices for analysis)
+logs/

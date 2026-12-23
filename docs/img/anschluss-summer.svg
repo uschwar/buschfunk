@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 960" width="1000" height="960" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">
+<title>Summer und Tasten am Heltec V2 anschliessen</title>
+<rect width="1000" height="960" fill="#ffffff"/>
+<text x="40" y="44" font-size="26" font-weight="bold" fill="#111">Summer und Tasten anschliessen</text>
+<text x="40" y="74" font-size="16" fill="#444">Heltec V2, Blick auf die Seite mit dem Display, USB links.</text>
+<text x="40" y="96" font-size="16" fill="#444">Summer: 2 Drähte. Die zwei Tasten sind wahlweise (z. B. im Holzgehäuse).</text>
+<rect x="110" y="170" width="720" height="330" rx="10" fill="#f4f4f1" stroke="#9a9a92" stroke-width="2"/>
+<rect x="84" y="301.0" width="62" height="68" rx="4" fill="#c9c9c9" stroke="#808080" stroke-width="2"/>
+<text x="60" y="340.0" font-size="15" text-anchor="end" fill="#333">USB</text>
+<rect x="162" y="215" width="34" height="34" rx="3" fill="#8e8e8e" stroke="#555"/>
+<circle cx="179" cy="232" r="10" fill="#3c3c44"/>
+<text x="206" y="238" font-size="17" font-weight="bold" fill="#222">PRG</text>
+<rect x="162" y="421" width="34" height="34" rx="3" fill="#8e8e8e" stroke="#555"/>
+<circle cx="179" cy="438" r="10" fill="#3c3c44"/>
+<text x="206" y="444" font-size="17" font-weight="bold" fill="#222">RST</text>
+<rect x="285" y="228" width="440" height="214" rx="6" fill="#dfe3e8" stroke="#b5bcc4" stroke-width="2"/>
+<rect x="310" y="245" width="390" height="180" fill="#15161a"/>
+<text x="505" y="331.0" font-size="18" text-anchor="middle" fill="#8a8f99">Display</text>
+<text x="505" y="355.0" font-size="13" text-anchor="middle" fill="#6a6f79">Heltec WiFi LoRa 32 V2</text>
+<circle cx="790" cy="335.0" r="13" fill="#d4a017" stroke="#8a6a0a" stroke-width="2"/><circle cx="790" cy="335.0" r="4" fill="#333"/>
+<text x="842" y="340.0" font-size="15" fill="#333">Antenne</text>
+<circle cx="150" cy="192" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="150" y="158" font-size="12.5" text-anchor="middle" fill="#666">GND</text>
+<circle cx="186" cy="192" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="186" y="158" font-size="12.5" text-anchor="middle" fill="#666">3V3</text>
+<circle cx="222" cy="192" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="222" y="158" font-size="12.5" text-anchor="middle" fill="#666">3V3</text>
+<circle cx="258" cy="192" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="258" y="158" font-size="12.5" text-anchor="middle" fill="#666">36</text>
+<circle cx="294" cy="192" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="294" y="158" font-size="12.5" text-anchor="middle" fill="#666">37</text>
+<circle cx="330" cy="192" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="330" y="158" font-size="12.5" text-anchor="middle" fill="#666">38</text>
+<circle cx="366" cy="192" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="366" y="158" font-size="12.5" text-anchor="middle" fill="#666">39</text>
+<circle cx="402" cy="192" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="402" y="158" font-size="12.5" text-anchor="middle" fill="#666">34</text>
+<circle cx="438" cy="192" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="438" y="158" font-size="12.5" text-anchor="middle" fill="#666">35</text>
+<circle cx="474" cy="192" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="474" y="158" font-size="12.5" text-anchor="middle" fill="#666">32</text>
+<circle cx="510" cy="192" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="510" y="158" font-size="12.5" text-anchor="middle" fill="#666">33</text>
+<circle cx="546" cy="192" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="546" y="158" font-size="12.5" text-anchor="middle" fill="#666">25</text>
+<circle cx="582" cy="192" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="582" y="158" font-size="12.5" text-anchor="middle" fill="#666">26</text>
+<circle cx="618" cy="192" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="618" y="158" font-size="12.5" text-anchor="middle" fill="#666">27</text>
+<circle cx="654" cy="192" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="654" y="158" font-size="12.5" text-anchor="middle" fill="#666">14</text>
+<circle cx="690" cy="192" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="690" y="158" font-size="12.5" text-anchor="middle" fill="#666">12</text>
+<circle cx="726" cy="192" r="12" fill="#ffffff" stroke="#e0301e" stroke-width="3"/>
+<circle cx="726" cy="192" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<circle cx="762" cy="192" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="762" y="158" font-size="12.5" text-anchor="middle" fill="#666">21</text>
+<text x="150" y="143" font-size="11" text-anchor="middle" fill="#999">1</text>
+<text x="762" y="143" font-size="11" text-anchor="middle" fill="#999">18</text>
+<circle cx="150" cy="478" r="12" fill="#ffffff" stroke="#e0301e" stroke-width="3"/>
+<circle cx="150" cy="478" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<circle cx="186" cy="478" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="186" y="522" font-size="12.5" text-anchor="middle" fill="#666">5V</text>
+<circle cx="222" cy="478" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="222" y="522" font-size="12.5" text-anchor="middle" fill="#666">Vext</text>
+<circle cx="258" cy="478" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="258" y="522" font-size="12.5" text-anchor="middle" fill="#666">Vext</text>
+<circle cx="294" cy="478" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="294" y="522" font-size="12.5" text-anchor="middle" fill="#666">RX</text>
+<circle cx="330" cy="478" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="330" y="522" font-size="12.5" text-anchor="middle" fill="#666">TX</text>
+<circle cx="366" cy="478" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="366" y="522" font-size="12.5" text-anchor="middle" fill="#666">RST</text>
+<circle cx="402" cy="478" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="402" y="522" font-size="12.5" text-anchor="middle" fill="#666">0</text>
+<circle cx="438" cy="478" r="12" fill="#ffffff" stroke="#e0301e" stroke-width="3"/>
+<circle cx="438" cy="478" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<circle cx="474" cy="478" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="474" y="522" font-size="12.5" text-anchor="middle" fill="#666">19</text>
+<circle cx="510" cy="478" r="12" fill="#ffffff" stroke="#e0301e" stroke-width="3"/>
+<circle cx="510" cy="478" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<circle cx="546" cy="478" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="546" y="522" font-size="12.5" text-anchor="middle" fill="#666">18</text>
+<circle cx="582" cy="478" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="582" y="522" font-size="12.5" text-anchor="middle" fill="#666">5</text>
+<circle cx="618" cy="478" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="618" y="522" font-size="12.5" text-anchor="middle" fill="#666">15</text>
+<circle cx="654" cy="478" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="654" y="522" font-size="12.5" text-anchor="middle" fill="#666">2</text>
+<circle cx="690" cy="478" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="690" y="522" font-size="12.5" text-anchor="middle" fill="#666">4</text>
+<circle cx="726" cy="478" r="12" fill="#ffffff" stroke="#e0301e" stroke-width="3"/>
+<circle cx="726" cy="478" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<circle cx="762" cy="478" r="7.5" fill="#c8a24a" stroke="#7a6020" stroke-width="1.5"/>
+<text x="762" y="522" font-size="12.5" text-anchor="middle" fill="#666">16</text>
+<text x="150" y="537" font-size="11" text-anchor="middle" fill="#999">1</text>
+<text x="762" y="537" font-size="11" text-anchor="middle" fill="#999">18</text>
+<circle cx="900" cy="678" r="46" fill="#1d1d1d" stroke="#000" stroke-width="2"/>
+<circle cx="900" cy="678" r="32" fill="#0c0c0c" stroke="#444" stroke-width="2"/>
+<text x="900" y="748" font-size="15" text-anchor="middle" fill="#333">Summer</text>
+<text x="900" y="768" font-size="13" text-anchor="middle" fill="#666">(passiv)</text>
+<path d="M 726 478 L 726 558 Q 726 578 746 578 L 864 578 Q 884 578 884 598 L 884 630" fill="none" stroke="#333" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 726 478 L 726 558 Q 726 578 746 578 L 864 578 Q 884 578 884 598 L 884 630" fill="none" stroke="#f2c200" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="718" y="464" width="16" height="28" rx="2" fill="#222"/>
+<path d="M 726 192 L 726 128 Q 726 108 746 108 L 938 108 Q 958 108 958 128 L 958 598 Q 958 618 938 618 L 936 618 Q 916 618 916 638 L 916 630" fill="none" stroke="#333" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 726 192 L 726 128 Q 726 108 746 108 L 938 108 Q 958 108 958 128 L 958 598 Q 958 618 938 618 L 936 618 Q 916 618 916 638 L 916 630" fill="none" stroke="#f07a10" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="718" y="178" width="16" height="28" rx="2" fill="#222"/>
+<path d="M 150 478 L 150 628 Q 150 648 170 648 L 510 648" fill="none" stroke="#333" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 150 478 L 150 628 Q 150 648 170 648 L 510 648" fill="none" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="142" y="464" width="16" height="28" rx="2" fill="#222"/>
+<path d="M 438 478 L 438 549" fill="none" stroke="#333" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 438 478 L 438 549" fill="none" stroke="#2a6fdb" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="430" y="464" width="16" height="28" rx="2" fill="#222"/>
+<path d="M 438 617 L 438 648" fill="none" stroke="#333" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 438 617 L 438 648" fill="none" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="438" cy="648" r="8" fill="#000"/>
+<rect x="435" y="549" width="6" height="16" fill="#c8a24a"/>
+<rect x="435" y="601" width="6" height="16" fill="#c8a24a"/>
+<rect x="418" y="563" width="40" height="40" rx="4" fill="#8e8e8e" stroke="#555"/>
+<circle cx="438" cy="583" r="12" fill="#3c3c44"/>
+<text x="408" y="589" font-size="17" font-weight="bold" text-anchor="end" fill="#222">Menü</text>
+<path d="M 510 478 L 510 549" fill="none" stroke="#333" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 510 478 L 510 549" fill="none" stroke="#2e9e44" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="502" y="464" width="16" height="28" rx="2" fill="#222"/>
+<path d="M 510 617 L 510 648" fill="none" stroke="#333" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 510 617 L 510 648" fill="none" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="510" cy="648" r="8" fill="#000"/>
+<rect x="507" y="549" width="6" height="16" fill="#c8a24a"/>
+<rect x="507" y="601" width="6" height="16" fill="#c8a24a"/>
+<rect x="490" y="563" width="40" height="40" rx="4" fill="#8e8e8e" stroke="#555"/>
+<circle cx="510" cy="583" r="12" fill="#3c3c44"/>
+<text x="540" y="589" font-size="17" font-weight="bold" text-anchor="start" fill="#222">OK</text>
+<rect x="712.5" y="143" width="27.0" height="21" rx="4" fill="#fff6c8" stroke="#e0301e" stroke-width="1.5"/>
+<text x="726" y="158" font-size="14" font-weight="bold" text-anchor="middle" fill="#000">13</text>
+<rect x="132.25" y="507" width="35.5" height="21" rx="4" fill="#fff6c8" stroke="#e0301e" stroke-width="1.5"/>
+<text x="150" y="522" font-size="14" font-weight="bold" text-anchor="middle" fill="#000">GND</text>
+<rect x="424.5" y="507" width="27.0" height="21" rx="4" fill="#fff6c8" stroke="#e0301e" stroke-width="1.5"/>
+<text x="438" y="522" font-size="14" font-weight="bold" text-anchor="middle" fill="#000">22</text>
+<rect x="496.5" y="507" width="27.0" height="21" rx="4" fill="#fff6c8" stroke="#e0301e" stroke-width="1.5"/>
+<text x="510" y="522" font-size="14" font-weight="bold" text-anchor="middle" fill="#000">23</text>
+<rect x="712.5" y="507" width="27.0" height="21" rx="4" fill="#fff6c8" stroke="#e0301e" stroke-width="1.5"/>
+<text x="726" y="522" font-size="14" font-weight="bold" text-anchor="middle" fill="#000">17</text>
+<text x="164" y="692" font-size="16" fill="#111"><tspan font-weight="bold">gelb:</tspan> Summer → GPIO 17</text>
+<text x="164" y="716" font-size="14" fill="#444">untere Reihe (RST-Seite), 17. Pin = zweitletzter beim Antennen-Ende</text>
+<text x="164" y="747" font-size="16" fill="#111"><tspan font-weight="bold">orange:</tspan> Summer → GPIO 13 – nicht GND, so ist er lauter</text>
+<text x="164" y="771" font-size="14" fill="#444">obere Reihe (PRG-Seite), 17. Pin, genau gegenüber. Nicht 12 daneben!</text>
+<text x="164" y="792" font-size="14" fill="#444">Welcher Summer-Draht wohin, ist egal.</text>
+<text x="164" y="823" font-size="16" fill="#111"><tspan font-weight="bold">grün:</tspan> Taste „OK“ → GPIO 23 (11. Pin unten)</text>
+<text x="164" y="857" font-size="16" fill="#111"><tspan font-weight="bold">blau:</tspan> Taste „Menü“ → GPIO 22 (9. Pin unten)</text>
+<text x="164" y="891" font-size="16" fill="#111"><tspan font-weight="bold">schwarz:</tspan> beide Tasten → GND (1. Pin unten)</text>
+<text x="164" y="915" font-size="14" fill="#444">Tasten: Richtung egal, kein Widerstand nötig.</text>
+<text x="164" y="936" font-size="13" fill="#a01010">Nicht daneben: 16 und 4 gehören zum Display.</text>
+</svg>
